@@ -383,10 +383,15 @@ final class Engine {
     func cancelCalibration() { m.calibrating = nil }
 
     // Olay dinleyici
+    func hasModifier(_ f: CGEventFlags) -> Bool {
+        f.contains(.maskCommand) || f.contains(.maskControl) || f.contains(.maskAlternate)
+    }
     func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let t = tap { CGEvent.tapEnable(tap: t, enable: true) }
+            // Dinleyici kapalıyken tuş bırakılışı kaçmış olabilir.
+            if !held.isEmpty || pressed { releaseAll() }
             return pass
         }
         if event.getIntegerValueField(.eventSourceUserData) == kMagic { return pass }
@@ -405,8 +410,13 @@ final class Engine {
                 if down { cancelCalibration() }
                 return nil
             }
-            let f = event.flags
-            if f.contains(.maskCommand) || f.contains(.maskControl) || f.contains(.maskAlternate) { return pass }
+            // Yürüme tuşunun bırakılışı ⌘/⌥/⌃ basılıyken de işlenir, yoksa tuş takılı kalır.
+            if !down && held.contains(code) {
+                held.remove(code)
+                updateMovement()
+                return nil
+            }
+            if hasModifier(event.flags) { return pass }
             if code == Key.tab {
                 if down && !isRepeat { setEnabled(!m.enabled) }
                 return nil
@@ -421,6 +431,11 @@ final class Engine {
                 if down && !isRepeat { tapButton(id) }
                 return nil
             }
+            return pass
+
+        case .flagsChanged:
+            // ⌘/⌥/⌃ basılınca (ör. ⌘+Tab) parmağı hemen kaldır, fare serbest kalsın.
+            if hasModifier(event.flags), !held.isEmpty || pressed { releaseAll() }
             return pass
 
         case .leftMouseDown:
@@ -454,7 +469,7 @@ final class Engine {
     @discardableResult
     func installTap() -> Bool {
         if tap != nil { return true }
-        let types: [CGEventType] = [.keyDown, .keyUp, .leftMouseDown, .leftMouseUp, .mouseMoved, .leftMouseDragged]
+        let types: [CGEventType] = [.keyDown, .keyUp, .flagsChanged, .leftMouseDown, .leftMouseUp, .mouseMoved, .leftMouseDragged]
         let mask = types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << CGEventMask($1.rawValue)) }
         let callback: CGEventTapCallBack = { _, type, event, _ in
             Engine.shared.handle(type, event)

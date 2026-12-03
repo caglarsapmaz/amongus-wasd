@@ -23,8 +23,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>AmongUsWASD</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.3.2</string>
-  <key>CFBundleVersion</key><string>9</string>
+  <key>CFBundleShortVersionString</key><string>2.3.3</string>
+  <key>CFBundleVersion</key><string>10</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Çağlar Sapmaz · MIT License</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>tr</string><string>es</string><string>pt</string><string>de</string><string>fr</string><string>ru</string></array>
