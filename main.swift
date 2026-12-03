@@ -219,9 +219,24 @@ final class Engine {
         let bar: CGFloat = 28
         return CGRect(x: r.minX, y: r.minY + bar, width: r.width, height: r.height - bar)
     }
+    /// Oyunun arayüzü (joystick, butonlar) ekranın ortasındaki 4:3'lük bir alana yerleşir ve yükseklikle
+    /// ölçeklenir; tam ekranda iki yandaki fazla genişlik yalnızca oyun dünyasını gösterir.
+    /// (Ölçüldü: 1512×949 tam ekranda joystick ortası x≈262, "Kullan" x≈1262; pencere modunda oranlar aynı.)
+    /// Bu yüzden noktalar o ortadaki 4:3 alana göre saklanır. Pencere modu zaten 4:3 olduğundan oran aynen kalır.
+    static let refAspect: CGFloat = 4.0 / 3.0
     func absolute(_ id: String, in r: CGRect) -> CGPoint {
         let p = m.point(id)
-        return CGPoint(x: r.minX + p.x * r.width, y: r.minY + p.y * r.height)
+        let y = r.minY + p.y * r.height
+        let refW = r.height * Engine.refAspect
+        guard refW < r.width - 1 else { return CGPoint(x: r.minX + p.x * r.width, y: y) }
+        return CGPoint(x: r.midX + (p.x - 0.5) * refW, y: y)
+    }
+    /// `absolute`'un tersi: ekrandaki tıklamayı saklanacak orana çevirir (kalibrasyon).
+    func normalized(_ loc: CGPoint, in r: CGRect) -> CGPoint {
+        let y = (loc.y - r.minY) / r.height
+        let refW = r.height * Engine.refAspect
+        guard refW < r.width - 1 else { return CGPoint(x: (loc.x - r.minX) / r.width, y: y) }
+        return CGPoint(x: 0.5 + (loc.x - r.midX) / refW, y: y)
     }
 
     // Olay üretme
@@ -408,7 +423,7 @@ final class Engine {
         case .leftMouseDown:
             if let id = m.calibrating, let r = contentRect(), r.contains(event.location) {
                 let loc = event.location
-                m.setPoint(id, CGPoint(x: (loc.x - r.minX) / r.width, y: (loc.y - r.minY) / r.height))
+                m.setPoint(id, normalized(loc, in: r))
                 dlog("ayarlandı: \(id) -> \(m.point(id))")
                 swallowNextUp = true
                 m.calibrating = nil
