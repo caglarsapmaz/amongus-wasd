@@ -101,6 +101,14 @@ final class Model: ObservableObject {
         noCursor = d.bool(forKey: "v2.noCursor")
         lang = Lang(rawValue: d.string(forKey: "v2.lang") ?? "") ?? Lang.systemDefault
         currentLang = lang
+        showGuide = !d.bool(forKey: "v2.guideSeen")   // ilk açılışta rehberi kendiliğinden göster
+    }
+
+    /// Kullanım rehberi açık mı (sağ üstteki "?" düğmesi, Yardım menüsü ya da ilk açılış).
+    @Published var showGuide = false
+    func closeGuide() {
+        showGuide = false
+        d.set(true, forKey: "v2.guideSeen")
     }
 
     var effectiveMode: Mode { mode == .auto ? (detected ?? .touch) : mode }
@@ -1031,6 +1039,8 @@ struct StarField: View {
 
 struct MainContent: View {
     @ObservedObject var m = Model.shared
+    /// Kaydırılan pencerede imza alttaki sabit şeride taşınır; snapshot'ta sayfanın sonunda kalır.
+    var inlineFooter = true
 
     var modeHint: Text {
         let path = T(.controlsPath)
@@ -1054,7 +1064,11 @@ struct MainContent: View {
                 Text(T(.subtitle)).font(.system(size: 14)).foregroundColor(Pal.muted)
             }
             Spacer(minLength: 0)
-            LangButton().padding(.trailing, 14).offset(y: -10)
+            HStack(spacing: 10) {
+                GuideButton()
+                LangButton()
+            }
+            .padding(.trailing, 14).offset(y: -10)
             MasterSwitch(on: m.enabled) { Engine.shared.setEnabled(!m.enabled) }
         }
         .padding(.bottom, 20)
@@ -1214,13 +1228,15 @@ struct MainContent: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            VStack(spacing: 6) {
-                Text(T(.footerNote))
-                    .font(.system(size: 12)).foregroundColor(Pal.dim)
-                Signature()
+            if inlineFooter {
+                VStack(spacing: 6) {
+                    Text(T(.footerNote))
+                        .font(.system(size: 12)).foregroundColor(Pal.dim)
+                    Signature()
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 18)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 18)
         }
         .id(m.lang)  // dil değişince bütün görünüm yeniden çizilsin
         .padding(EdgeInsets(top: 22, leading: 22, bottom: 16, trailing: 22))
@@ -1229,15 +1245,20 @@ struct MainContent: View {
 }
 
 struct ContentView: View {
+    @ObservedObject var m = Model.shared
     var scrolls = true
     var body: some View {
         Group {
             if scrolls {
-                ScrollView { MainContent() }
+                VStack(spacing: 0) {
+                    ScrollView { MainContent(inlineFooter: false) }
+                    FooterBar()
+                }
             } else {
                 MainContent()
             }
         }
+        .overlay { if m.showGuide { GuideOverlay() } }
         .background(ZStack { Pal.space; StarField() })
         .environment(\.colorScheme, .dark)
         .frame(minWidth: 820, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
@@ -1259,6 +1280,7 @@ struct ContentView: View {
         m.trusted = true; m.gameRunning = true; m.gameFront = false; m.enabled = true
         m.detected = .joystick
     }
+    m.showGuide = args.contains("--guide")
     let view = ContentView(scrolls: false).frame(width: 860)
     let r = ImageRenderer(content: view)
     r.scale = 2
@@ -1337,7 +1359,129 @@ struct LangButton: View {
     }
 }
 
+/// Başlıktaki "?" düğmesi: kullanım rehberini açar.
+struct GuideButton: View {
+    @ObservedObject var m = Model.shared
+    var body: some View {
+        Button { m.showGuide = true } label: {
+            Image(systemName: "questionmark")
+                .font(.system(size: 14, weight: .black))
+                .foregroundColor(.white)
+                .frame(width: 32, height: 32)
+                .background(ChunkyBox(fill: Pal.btn, radius: 11, inset: CGSize(width: 0, height: -4),
+                                      insetColor: Pal.btnDk, drops: [3]))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressDown())
+        .help(T(.guideHelp))
+    }
+}
+
+/// Pencerenin üstüne açılan 6 adımlık kullanım rehberi.
+struct GuideOverlay: View {
+    @ObservedObject var m = Model.shared
+    let steps: [(icon: String, title: S, detail: S)] = [
+        ("hand.raised.fill", .g1t, .g1d),
+        ("gearshape.fill", .g2t, .g2d),
+        ("gamecontroller.fill", .g3t, .g3d),
+        ("keyboard.fill", .g4t, .g4d),
+        ("scope", .g5t, .g5d),
+        ("bubble.left.fill", .g6t, .g6d),
+    ]
+    var list: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, st in
+                if i > 0 { DashedRule() }
+                HStack(alignment: .top, spacing: 14) {
+                    ZStack {
+                        ChunkyBox(fill: i % 2 == 0 ? Pal.red : Pal.visor, radius: 17,
+                                  inset: CGSize(width: 0, height: -4),
+                                  insetColor: i % 2 == 0 ? Pal.redDk : Pal.visorDk)
+                        Chunk("\(i + 1)", size: 16)
+                    }
+                    .frame(width: 34, height: 34)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 7) {
+                            Image(systemName: st.icon).font(.system(size: 12, weight: .bold))
+                                .foregroundColor(Pal.visor)
+                            Text(T(st.title)).font(roundFont(15)).foregroundColor(.white)
+                        }
+                        Text(T(st.detail))
+                            .font(.system(size: 12.5)).foregroundColor(Pal.muted)
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.vertical, 11)
+            }
+        }
+    }
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.62)
+                .contentShape(Rectangle())
+                .onTapGesture { m.closeGuide() }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 14) {
+                    CrewIcon().scaleEffect(0.75).frame(width: 48, height: 52)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Chunk(T(.guideTitle), size: 24).frame(height: 26)
+                        Text(T(.guideSub)).font(.system(size: 13)).foregroundColor(Pal.muted)
+                    }
+                    Spacer(minLength: 0)
+                    Button { m.closeGuide() } label: {
+                        Image(systemName: "xmark").font(.system(size: 12, weight: .black))
+                            .foregroundColor(.white)
+                            .frame(width: 30, height: 30)
+                            .background(ChunkyBox(fill: Pal.btn, radius: 10, inset: CGSize(width: 0, height: -3),
+                                                  insetColor: Pal.btnDk, drops: [3]))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressDown())
+                    .keyboardShortcut(.cancelAction)
+                }
+                .padding(.bottom, 8)
+                ViewThatFits(in: .vertical) {
+                    list
+                    ScrollView { list.padding(.trailing, 8) }
+                }
+                ChunkyButton(title: T(.guideDone), fill: Pal.green, dark: Pal.greenDk, height: 42,
+                             size: 16, fullWidth: true) { m.closeGuide() }
+                    .keyboardShortcut(.defaultAction)
+                    .padding(.top, 14)
+                Signature().frame(maxWidth: .infinity).padding(.top, 12)
+            }
+            .padding(EdgeInsets(top: 20, leading: 22, bottom: 16, trailing: 22))
+            .frame(width: 600)
+            .background(ChunkyBox(fill: Pal.panel, radius: 22, inset: .zero, drops: [6]))
+            .padding(.vertical, 24)
+        }
+        .id(m.lang)
+        .transition(.opacity)
+    }
+}
+
 /// Alt bilgideki imza: "Made by Çağlar Sapmaz · github.com/caglarsapmaz"
+/// Pencerenin altında her zaman görünen şerit: bilgi notu solda, imza sağda.
+struct FooterBar: View {
+    @ObservedObject var m = Model.shared
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(T(.footerNote))
+                .font(.system(size: 11.5)).foregroundColor(Pal.dim)
+                .lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength: 8)
+            Signature().fixedSize()
+        }
+        .id(m.lang)
+        .padding(.horizontal, 22).padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background(Color.black.opacity(0.28))
+        .overlay(Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1), alignment: .top)
+    }
+}
+
 struct Signature: View {
     var body: some View {
         HStack(spacing: 6) {
@@ -1405,6 +1549,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
     @objc func toggleEnabled() { Engine.shared.setEnabled(!m.enabled) }
+    @objc func openGuide() { m.showGuide = true; showWindow() }
 
     func refreshStatusItem() {
         let name: String
@@ -1444,7 +1589,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         winMenu.addItem(withTitle: T(.close), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         winMenu.addItem(withTitle: T(.minimize), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         winItem.submenu = winMenu
+        let helpItem = NSMenuItem()
+        main.addItem(helpItem)
+        let helpMenu = NSMenu(title: T(.helpMenu))
+        helpMenu.addItem(withTitle: T(.guideMenu), action: #selector(openGuide), keyEquivalent: "?").target = self
+        helpItem.submenu = helpMenu
         NSApp.mainMenu = main
+        NSApp.helpMenu = helpMenu
     }
 
     /// Hakkında penceresi: imza, GitHub bağlantısı ve Innersloth uyarısı.
