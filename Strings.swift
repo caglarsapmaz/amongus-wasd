@@ -51,7 +51,7 @@ enum S: String {
     case noteNotYet, noteUnreadable, noteNoMode
     case walkDistance, joyDistance, short, long, joystickCenter
     case cancel, set, badgeSet, badgeDefault, badgeClick
-    case spotUse, spotReport, spotKill, spotSabotage, spotMap, spaceKey
+    case spotUse, spotReport, spotKill, spotSabotage, spotVent, spotMap, spaceKey
     case fixedKeys, walk, walkDetail, toggleProgram, resetAll, setHint
     case noCursorTitle, noCursorDetail, footerNote, madeBy
     case showSettings, quit, hideApp, quitApp, about, windowMenu, close, minimize, statusClick
@@ -194,8 +194,9 @@ private let strings: [S: [Lang: String]] = [
     .spotReport: [.tr: "Rapor", .en: "Report", .es: "Reportar", .pt: "Reportar", .de: "Melden", .fr: "Signaler",
                   .ru: "Репорт"],
     .spotKill: [.tr: "Öldür", .en: "Kill", .es: "Matar", .pt: "Matar", .de: "Töten", .fr: "Tuer", .ru: "Убить"],
-    .spotSabotage: [.tr: "Sabotaj / Vent", .en: "Sabotage / Vent", .es: "Sabotaje / Vent", .pt: "Sabotar / Vent",
-                    .de: "Sabotage / Vent", .fr: "Sabotage / Vent", .ru: "Саботаж / Вент"],
+    .spotSabotage: [.tr: "Sabotaj", .en: "Sabotage", .es: "Sabotaje", .pt: "Sabotar", .de: "Sabotage",
+                    .fr: "Sabotage", .ru: "Саботаж"],
+    .spotVent: [.tr: "Vent", .en: "Vent", .es: "Ducto", .pt: "Duto", .de: "Schacht", .fr: "Conduit", .ru: "Вент"],
     .spotMap: [.tr: "Harita", .en: "Map", .es: "Mapa", .pt: "Mapa", .de: "Karte", .fr: "Carte", .ru: "Карта"],
     .spaceKey: [.tr: "Boşluk", .en: "Space", .es: "Espacio", .pt: "Espaço", .de: "Leertaste", .fr: "Espace",
                 .ru: "Пробел"],
@@ -365,13 +366,13 @@ private let strings: [S: [Lang: String]] = [
         .fr: "Jouez",
         .ru: "Играйте"],
     .g4d: [
-        .tr: "Oyunu öne getir ve WASD ya da ok tuşlarıyla yürü. E / Boşluk Kullan, R Rapor, Q Öldür, F Sabotaj / Vent, M Harita.",
-        .en: "Bring the game to the front and walk with WASD or the arrow keys. E / Space Use, R Report, Q Kill, F Sabotage / Vent, M Map.",
-        .es: "Pon el juego al frente y camina con WASD o las flechas. E / Espacio Usar, R Reportar, Q Matar, F Sabotaje / Ducto, M Mapa.",
-        .pt: "Traga o jogo para a frente e ande com WASD ou as setas. E / Espaço Usar, R Reportar, Q Matar, F Sabotar / Duto, M Mapa.",
-        .de: "Hol das Spiel nach vorn und lauf mit WASD oder den Pfeiltasten. E / Leertaste Benutzen, R Melden, Q Töten, F Sabotage / Schacht, M Karte.",
-        .fr: "Mettez le jeu au premier plan et marchez avec WASD ou les flèches. E / Espace Utiliser, R Signaler, Q Tuer, F Sabotage / Conduit, M Carte.",
-        .ru: "Переключитесь на игру и ходите клавишами WASD или стрелками. E / Пробел — Использовать, R — Репорт, Q — Убить, F — Саботаж / Вент, M — Карта."],
+        .tr: "Oyunu öne getir ve WASD ya da ok tuşlarıyla yürü. E / Boşluk Kullan, R Rapor, Q Öldür, F Sabotaj, V Vent, M Harita.",
+        .en: "Bring the game to the front and walk with WASD or the arrow keys. E / Space Use, R Report, Q Kill, F Sabotage, V Vent, M Map.",
+        .es: "Pon el juego al frente y camina con WASD o las flechas. E / Espacio Usar, R Reportar, Q Matar, F Sabotaje, V Ducto, M Mapa.",
+        .pt: "Traga o jogo para a frente e ande com WASD ou as setas. E / Espaço Usar, R Reportar, Q Matar, F Sabotar, V Duto, M Mapa.",
+        .de: "Hol das Spiel nach vorn und lauf mit WASD oder den Pfeiltasten. E / Leertaste Benutzen, R Melden, Q Töten, F Sabotage, V Schacht, M Karte.",
+        .fr: "Mettez le jeu au premier plan et marchez avec WASD ou les flèches. E / Espace Utiliser, R Signaler, Q Tuer, F Sabotage, V Conduit, M Carte.",
+        .ru: "Переключитесь на игру и ходите клавишами WASD или стрелками. E / Пробел — Использовать, R — Репорт, Q — Убить, F — Саботаж, V — Вент, M — Карта."],
     .g5t: [
         .tr: "Butonları ayarla",
         .en: "Adjust the buttons",

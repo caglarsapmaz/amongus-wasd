@@ -19,7 +19,7 @@
 
 Apple Silicon Mac'lerde App Store'daki Among Us aslında iPad sürümüdür ve dokunmatik ekran bekler:
 karakteri touchpad'de sürükleyerek yönetirsin. **AmongUs WASD** arka planda çalışır ve klavye tuşlarını
-oyunun beklediği dokunuşlara çevirir. WASD ile yürür, E, R, Q, F ve M ile oyundaki butonlara basarsın.
+oyunun beklediği dokunuşlara çevirir. WASD ile yürür, E, R, Q, F, V ve M ile oyundaki butonlara basarsın.
 Ücretsiz, reklamsız ve açık kaynaklıdır.
 
 <img width="1200" alt="AmongUs WASD ekran görüntüsü" src="docs/ekran-goruntusu.png" />
@@ -35,7 +35,7 @@ oyunun beklediği dokunuşlara çevirir. WASD ile yürür, E, R, Q, F ve M ile o
 ### Özellikler
 
 - **WASD ve ok tuşlarıyla yürüme**, çapraz yönler dahil
-- **Her eyleme bir tuş:** E / Boşluk Kullan, R Rapor, Q Öldür, F Sabotaj / Vent, M Harita
+- **Her eyleme bir tuş:** E / Boşluk Kullan, R Rapor, Q Öldür, F Sabotaj, V Vent, M Harita
 - **Oyunun iki kontrol modu da destekleniyor:** Touch ve Joystick
 - **Kalibrasyon:** bir buton senin ekranında başka yerdeyse *Ayarla*'ya bas, oyunda o butona bir kez tıkla
 - **Tab** programı duraklatır, sohbete rahatça yazarsın
@@ -70,7 +70,8 @@ oyunun beklediği dokunuşlara çevirir. WASD ile yürür, E, R, Q, F ve M ile o
 | E / Boşluk | Kullan |
 | R | Rapor |
 | Q | Öldür |
-| F | Sabotaj / Vent |
+| F | Sabotaj |
+| V | Vent |
 | M | Harita |
 | Tab | AmongUs WASD'yi aç / kapat |
 
@@ -96,7 +97,7 @@ Harici bağımlılık yok. Yalnızca macOS'un kendi framework'leri kullanılır.
    pencere modunda da tam ekranda da çalışır.
 3. **Touch modunda** "parmak", ekranın ortasından yürüme yönüne doğru kısa bir mesafede basılı tutulur.
    **Joystick modunda** ekrandaki joystick'e basılır ve yürüme yönüne doğru sürüklenir.
-4. E, R, Q, F ve M, oyundaki ilgili butonun konumuna tek bir tıklama gönderir. Konumlar pencere
+4. E, R, Q, F, V ve M, oyundaki ilgili butonun konumuna tek bir tıklama gönderir. Konumlar pencere
    boyutuna oranla saklanır, bu yüzden pencereyi büyütüp küçültmek kalibrasyonu bozmaz.
 
 Program oyunun dosyalarını ya da belleğini değiştirmez ve internete bağlanmaz. *Otomatik* mod yalnızca
@@ -151,7 +152,7 @@ background and turns your keys into the touches the game expects. It is free, ad
 ### Features
 
 - **WASD and arrow keys** to walk, diagonals included
-- **One key per action:** E / Space Use, R Report, Q Kill, F Sabotage / Vent, M Map
+- **One key per action:** E / Space Use, R Report, Q Kill, F Sabotage, V Vent, M Map
 - **Both of the game's control modes:** Touch and Joystick
 - **Calibration:** if a button sits somewhere else on your screen, click *Set*, then click that button in the game once
 - **Tab** pauses the app so you can type in chat
@@ -178,7 +179,8 @@ background and turns your keys into the touches the game expects. It is free, ad
 | E / Space | Use |
 | R | Report |
 | Q | Kill |
-| F | Sabotage / Vent |
+| F | Sabotage |
+| V | Vent |
 | M | Map |
 | Tab | Turn AmongUs WASD on / off |
 

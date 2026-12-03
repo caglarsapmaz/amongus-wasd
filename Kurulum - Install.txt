@@ -15,7 +15,7 @@ INSTALL
 
 KEYS
 W A S D / arrow keys: walk     E / Space: Use     R: Report
-Q: Kill     F: Sabotage / Vent     M: Map     Tab: turn the app on/off (turn it off while chatting)
+Q: Kill     F: Sabotage     V: Vent     M: Map     Tab: turn the app on/off (turn it off while chatting)
 
 If a button is pressed in the wrong place, click "Set" on that row and then click
 that button once in the game. The language can be changed from the globe button.
@@ -34,7 +34,7 @@ KURULUM
 
 TUŞLAR
 W A S D / ok tuşları: yürü     E / Boşluk: Kullan     R: Rapor
-Q: Öldür     F: Sabotaj / Vent     M: Harita     Tab: programı aç/kapat (sohbete yazarken kapatın)
+Q: Öldür     F: Sabotaj     V: Vent     M: Harita     Tab: programı aç/kapat (sohbete yazarken kapatın)
 
 Butonlar yanlış yere basıyorsa ilgili satırda "Ayarla"ya basıp oyunda o butona bir kez tıklayın.
 Dil, pencerenin üstündeki küre düğmesinden değiştirilebilir.

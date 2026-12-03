@@ -32,13 +32,13 @@ func dlog(_ msg: String) {
 enum Key {
     static let a: Int64 = 0, s: Int64 = 1, d: Int64 = 2, f: Int64 = 3
     static let q: Int64 = 12, w: Int64 = 13, e: Int64 = 14, r: Int64 = 15
-    static let m: Int64 = 46, tab: Int64 = 48, space: Int64 = 49, esc: Int64 = 53
+    static let v: Int64 = 9, m: Int64 = 46, tab: Int64 = 48, space: Int64 = 49, esc: Int64 = 53
     static let left: Int64 = 123, right: Int64 = 124, down: Int64 = 125, up: Int64 = 126
 }
 
 let moveKeys: Set<Int64> = [Key.w, Key.a, Key.s, Key.d, Key.up, Key.down, Key.left, Key.right]
 let actionKeys: [Int64: String] = [
-    Key.e: "use", Key.space: "use", Key.r: "report", Key.q: "kill", Key.f: "sabotage", Key.m: "map",
+    Key.e: "use", Key.space: "use", Key.r: "report", Key.q: "kill", Key.f: "sabotage", Key.v: "vent", Key.m: "map",
 ]
 
 /// Penceredeki tuş kapaklarının yanması için: ok tuşları WASD kapaklarını yakar.
@@ -48,7 +48,7 @@ func litCode(_ code: Int64) -> Int64? {
     case Key.left: return Key.a
     case Key.down: return Key.s
     case Key.right: return Key.d
-    case Key.w, Key.a, Key.s, Key.d, Key.e, Key.r, Key.q, Key.f, Key.m, Key.tab, Key.space: return code
+    case Key.w, Key.a, Key.s, Key.d, Key.e, Key.r, Key.q, Key.f, Key.v, Key.m, Key.tab, Key.space: return code
     default: return nil
     }
 }
@@ -64,6 +64,7 @@ func keyCode(forLabel label: String) -> Int64? {
     case "R": return Key.r
     case "Q": return Key.q
     case "F": return Key.f
+    case "V": return Key.v
     case "M": return Key.m
     case "TAB": return Key.tab
     default: return label == T(.spaceKey) ? Key.space : nil
@@ -91,13 +92,14 @@ struct Spot: Identifiable {
     var keyLabel: String { keys.replacingOccurrences(of: "{space}", with: T(.spaceKey)) }
 }
 
-// Varsayılanlar yaklaşık; arayüzden "Ayarla" ile düzeltilebilir.
+// Varsayılanlar oyunun kendi HUD'unda ölçüldü (4:3 alan); farklı kalırsa "Ayarla" ile düzeltilebilir.
 let buttonSpots: [Spot] = [
     Spot(id: "use", titleKey: .spotUse, keys: "E / {space}", def: CGPoint(x: 0.90, y: 0.895)),
-    Spot(id: "report", titleKey: .spotReport, keys: "R", def: CGPoint(x: 0.90, y: 0.70)),
-    Spot(id: "kill", titleKey: .spotKill, keys: "Q", def: CGPoint(x: 0.75, y: 0.895)),
-    Spot(id: "sabotage", titleKey: .spotSabotage, keys: "F", def: CGPoint(x: 0.75, y: 0.70)),
-    Spot(id: "map", titleKey: .spotMap, keys: "M", def: CGPoint(x: 0.95, y: 0.20)),
+    Spot(id: "report", titleKey: .spotReport, keys: "R", def: CGPoint(x: 0.775, y: 0.895)),
+    Spot(id: "kill", titleKey: .spotKill, keys: "Q", def: CGPoint(x: 0.90, y: 0.73)),
+    Spot(id: "sabotage", titleKey: .spotSabotage, keys: "F", def: CGPoint(x: 0.65, y: 0.895)),
+    Spot(id: "vent", titleKey: .spotVent, keys: "V", def: CGPoint(x: 0.775, y: 0.73)),
+    Spot(id: "map", titleKey: .spotMap, keys: "M", def: CGPoint(x: 0.947, y: 0.085)),
 ]
 let joystickDefault = CGPoint(x: 0.12, y: 0.80)
 
@@ -344,6 +346,7 @@ final class Engine {
     func tapButton(_ id: String) {
         guard !busy, let r = contentRect() else { return }
         let p = absolute(id, in: r)
+        dlog("dokun: \(id) nokta=(\(Int(p.x)), \(Int(p.y))) alan=\(r)")
         if pressed {
             post(.leftMouseUp, cur)
             pressed = false
