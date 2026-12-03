@@ -1364,20 +1364,27 @@ struct LangButton: View {
 /// Başlıktaki "Nasıl kullanılır?" düğmesi: kullanım rehberini açar (yazısı olsun ki fark edilsin).
 struct GuideButton: View {
     @ObservedObject var m = Model.shared
+    @State private var hover = false   // normalde dil düğmesiyle aynı gri, üstüne gelince vizör mavisi
     var body: some View {
         Button { m.showGuide = true } label: {
             HStack(spacing: 6) {
                 Image(systemName: "questionmark.circle.fill").font(.system(size: 14, weight: .bold))
                 Text(T(.guideHelp)).font(roundFont(13)).lineLimit(1).fixedSize()
             }
-            .foregroundColor(Pal.ink)
+            .foregroundColor(hover ? Pal.ink : .white)
             .padding(.horizontal, 12)
             .frame(height: 32)
-            .background(ChunkyBox(fill: Pal.visor, radius: 11, inset: CGSize(width: 0, height: -4),
-                                  insetColor: Pal.visorDk, drops: [3]))
+            .background(ChunkyBox(fill: hover ? Pal.visor : Pal.btn, radius: 11,
+                                  inset: CGSize(width: 0, height: -4),
+                                  insetColor: hover ? Pal.visorDk : Pal.btnDk, drops: [3]))
             .contentShape(Rectangle())
+            .animation(.easeOut(duration: 0.12), value: hover)
         }
         .buttonStyle(PressDown())
+        .onHover { inside in
+            hover = inside
+            if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
+        }
         .help(T(.guideHelp))
     }
 }
