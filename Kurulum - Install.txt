@@ -1,0 +1,43 @@
+AmongUs WASD — play Among Us on your Mac with the keyboard
+Made by Çağlar Sapmaz · github.com/caglarsapmaz · MIT License
+
+──────────────── ENGLISH ────────────────
+Requires: an Apple Silicon Mac (M1 or newer) and Among Us installed from the App Store.
+
+INSTALL
+1. Drag "AmongUs WASD.app" into your Applications folder.
+2. On first launch macOS may say the developer cannot be verified:
+   right-click the app → Open → Open (or System Settings → Privacy & Security → "Open Anyway").
+3. Click "Grant" in the window and switch AmongUs WASD on in the Accessibility list.
+   Without this permission the app cannot see your keys.
+4. In Among Us open Settings → General → Controls, then pick the SAME mode
+   (Touch or Joystick) in the AmongUs WASD window.
+
+KEYS
+W A S D / arrow keys: walk     E / Space: Use     R: Report
+Q: Kill     F: Sabotage / Vent     M: Map     Tab: turn the app on/off (turn it off while chatting)
+
+If a button is pressed in the wrong place, click "Set" on that row and then click
+that button once in the game. The language can be changed from the globe button.
+
+──────────────── TÜRKÇE ────────────────
+Gereken: Apple Silicon (M1 ve sonrası) Mac ve App Store'dan kurulu Among Us.
+
+KURULUM
+1. "AmongUs WASD.app" dosyasını Uygulamalar klasörüne sürükleyin.
+2. İlk açılışta macOS "geliştiricisi doğrulanamadı" diyebilir:
+   uygulamaya sağ tıklayın → Aç → Aç. (Ya da Sistem Ayarları → Gizlilik ve Güvenlik → "Yine de Aç".)
+3. Pencerede "İzin ver"e basın ve Erişilebilirlik listesinde AmongUs WASD'yi açın.
+   Bu izin olmadan program tuşları göremez.
+4. Oyunda Ayarlar → Genel → Kontroller'de hangi mod seçiliyse (Touch ya da Joystick)
+   AmongUs WASD penceresinde de AYNISINI seçin.
+
+TUŞLAR
+W A S D / ok tuşları: yürü     E / Boşluk: Kullan     R: Rapor
+Q: Öldür     F: Sabotaj / Vent     M: Harita     Tab: programı aç/kapat (sohbete yazarken kapatın)
+
+Butonlar yanlış yere basıyorsa ilgili satırda "Ayarla"ya basıp oyunda o butona bir kez tıklayın.
+Dil, pencerenin üstündeki küre düğmesinden değiştirilebilir.
+
+Among Us is a trademark of Innersloth LLC. This project is not affiliated with,
+endorsed by or sponsored by Innersloth.
