@@ -41,6 +41,35 @@ let actionKeys: [Int64: String] = [
     Key.e: "use", Key.space: "use", Key.r: "report", Key.q: "kill", Key.f: "sabotage", Key.m: "map",
 ]
 
+/// Penceredeki tuş kapaklarının yanması için: ok tuşları WASD kapaklarını yakar.
+func litCode(_ code: Int64) -> Int64? {
+    switch code {
+    case Key.up: return Key.w
+    case Key.left: return Key.a
+    case Key.down: return Key.s
+    case Key.right: return Key.d
+    case Key.w, Key.a, Key.s, Key.d, Key.e, Key.r, Key.q, Key.f, Key.m, Key.tab, Key.space: return code
+    default: return nil
+    }
+}
+
+/// Tuş kapağı yazısından tuş kodu ("W", "Tab", geçerli dildeki Boşluk…).
+func keyCode(forLabel label: String) -> Int64? {
+    switch label.uppercased() {
+    case "W": return Key.w
+    case "A": return Key.a
+    case "S": return Key.s
+    case "D": return Key.d
+    case "E": return Key.e
+    case "R": return Key.r
+    case "Q": return Key.q
+    case "F": return Key.f
+    case "M": return Key.m
+    case "TAB": return Key.tab
+    default: return label == T(.spaceKey) ? Key.space : nil
+    }
+}
+
 enum Mode: String, CaseIterable, Identifiable {
     case auto, touch, joystick
     var id: String { rawValue }
@@ -84,6 +113,12 @@ final class Model: ObservableObject {
     @Published var noCursor: Bool { didSet { d.set(noCursor, forKey: "v2.noCursor") } }
     @Published var lang: Lang { didSet { currentLang = lang; d.set(lang.rawValue, forKey: "v2.lang") } }
     @Published var enabled = true
+    /// Şu an basılı tutulan (penceredeki kapakları yanan) tuşlar.
+    @Published var litKeys: Set<Int64> = []
+    func setLit(_ code: Int64, _ down: Bool) {
+        guard let c = litCode(code) else { return }
+        if down { if !litKeys.contains(c) { litKeys.insert(c) } } else if litKeys.contains(c) { litKeys.remove(c) }
+    }
     @Published var trusted = false
     @Published var gameRunning = false
     @Published var gameFront = false
@@ -286,6 +321,7 @@ final class Engine {
 
     func releaseAll() {
         held.removeAll()
+        if !m.litKeys.isEmpty { m.litKeys.removeAll() }
         if pressed { release(restore: true) }
     }
 
@@ -346,6 +382,7 @@ final class Engine {
                 if !held.isEmpty || pressed { releaseAll() }
                 return pass
             }
+            if !isRepeat { m.setLit(code, down) }
             if m.calibrating != nil, code == Key.esc {
                 if down { cancelCalibration() }
                 return nil
@@ -609,6 +646,30 @@ struct PressDown: ButtonStyle {
     }
 }
 
+/// Fare üstündeyken: hafif yükselme + el imleci. `hover` değerini görünüm kendi rengi için kullanır.
+struct HoverLift: ViewModifier {
+    @Binding var hover: Bool
+    func body(content: Content) -> some View {
+        content
+            .offset(y: hover ? -1.5 : 0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.7), value: hover)
+            .onHover { inside in
+                hover = inside
+                if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
+            }
+    }
+}
+extension View {
+    func hoverLift(_ hover: Binding<Bool>) -> some View { modifier(HoverLift(hover: hover)) }
+}
+
+/// Gri düğmeler üstüne gelince vizör mavisi olur; renkli olanlar biraz parlar.
+func hoverFill(_ fill: Color, _ dark: Color, _ hover: Bool) -> (Color, Color, Double) {
+    guard hover else { return (fill, dark, 0) }
+    if fill == Pal.btn { return (Pal.visor, Pal.visorDk, 0) }
+    return (fill, dark, 0.07)
+}
+
 struct ChunkyButton: View {
     let title: String
     var fill: Color = Pal.btn
@@ -618,17 +679,21 @@ struct ChunkyButton: View {
     var size: CGFloat = 14
     var fullWidth = false
     let action: () -> Void
+    @State private var hover = false
     var body: some View {
+        let (f, dk, glow) = hoverFill(fill, dark, hover)
         Button(action: action) {
             Chunk(title, size: size)
                 .padding(.horizontal, fullWidth ? 0 : 18)
                 .frame(maxWidth: fullWidth ? .infinity : nil)
                 .frame(height: height)
-                .background(ChunkyBox(fill: fill, radius: radius, inset: CGSize(width: 0, height: -4),
-                                      insetColor: dark, drops: [3]))
+                .background(ChunkyBox(fill: f, radius: radius, inset: CGSize(width: 0, height: -4),
+                                      insetColor: dk, drops: [3]).brightness(glow))
                 .contentShape(Rectangle())
+                .animation(.easeOut(duration: 0.12), value: hover)
         }
         .buttonStyle(PressDown())
+        .hoverLift($hover)
     }
 }
 
@@ -653,9 +718,12 @@ struct Badge: View {
 }
 
 struct KeyCap: View {
+    @ObservedObject var m = Model.shared
     let text: String
     var mini = false
     var body: some View {
+        let lit = keyCode(forLabel: text).map { m.litKeys.contains($0) } ?? false
+        let depth: CGFloat = mini ? 2 : 3
         Text(text)
             .font(roundFont(mini ? 11 : 14))
             .foregroundColor(Pal.ink)
@@ -664,8 +732,12 @@ struct KeyCap: View {
             .padding(.horizontal, mini ? 0 : 12)
             .frame(minWidth: mini ? 22 : 32)
             .frame(width: mini ? 22 : nil, height: mini ? 22 : 32)
-            .background(ChunkyBox(fill: Pal.key, radius: mini ? 6 : 9, border: mini ? 2 : 3,
-                                  drops: mini ? [2, 3] : [3, 5], dropColors: [Pal.keySide, Pal.ink]))
+            .background(ChunkyBox(fill: lit ? Pal.visor : Pal.key, radius: mini ? 6 : 9, border: mini ? 2 : 3,
+                                  drops: lit ? [1, 2] : (mini ? [2, 3] : [3, 5]),
+                                  dropColors: [lit ? Pal.visorDk : Pal.keySide, Pal.ink]))
+            .shadow(color: lit ? Pal.visor.opacity(0.55) : .clear, radius: lit ? 8 : 0)
+            .offset(y: lit ? depth : 0)   // basılınca aşağı iner
+            .animation(.easeOut(duration: 0.07), value: lit)
     }
 }
 
@@ -808,6 +880,7 @@ struct CrewIcon: View {
 struct MasterSwitch: View {
     let on: Bool
     let action: () -> Void
+    @State private var hover = false
     var body: some View {
         VStack(spacing: 8) {
             Button(action: action) {
@@ -826,8 +899,11 @@ struct MasterSwitch: View {
                             .padding(.top, on ? 13 : 14)
                     }
                     .contentShape(Rectangle())
+                    .brightness(hover ? 0.06 : 0)
+                    .animation(.spring(response: 0.28, dampingFraction: 0.72), value: on)
             }
             .buttonStyle(PressDown())
+            .hoverLift($hover)
             .help(T(.toggleHelp))
             Text(on ? T(.tabToOff) : T(.tabToOn))
                 .font(roundFont(11)).tracking(0.8)
@@ -982,14 +1058,38 @@ struct SpotRow: View {
             }
         }
         .padding(.vertical, 10)
+        .rowHighlight(hover: hover, lit: spot.keyLabel.components(separatedBy: " / ")
+            .compactMap { keyCode(forLabel: $0) }.contains { m.litKeys.contains($0) })
+        .onHover { hover = $0 }
+    }
+    @State private var hover = false
+}
+
+extension View {
+    /// Satırın arkasında hafif bir zemin: fare üstündeyken beyaz, tuşu basılıyken mavi.
+    func rowHighlight(hover: Bool, lit: Bool) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(lit ? Pal.visor.opacity(0.13) : Color.white.opacity(hover ? 0.045 : 0))
+                .padding(.horizontal, -10)
+                .animation(.easeOut(duration: 0.12), value: hover)
+                .animation(.easeOut(duration: 0.08), value: lit)
+        )
     }
 }
 
 struct FixedKeyRow: View {
+    @ObservedObject var m = Model.shared
+    @State private var hover = false
     let keys: [String]
     let title: String
     var detail: String?
     var body: some View {
+        content
+            .rowHighlight(hover: hover, lit: keys.compactMap { keyCode(forLabel: $0) }.contains { m.litKeys.contains($0) })
+            .onHover { hover = $0 }
+    }
+    var content: some View {
         HStack(spacing: 16) {
             HStack(spacing: 5) { ForEach(keys, id: \.self) { KeyCap(text: $0) } }
             VStack(alignment: .leading, spacing: 3) {
@@ -1281,6 +1381,7 @@ struct ContentView: View {
         m.detected = .joystick
     }
     m.showGuide = args.contains("--guide")
+    if args.contains("--lit") { m.litKeys = [Key.w, Key.d, Key.e] }   // README görseli: basılı tuşlar
     var width: CGFloat = 860
     if let w = args.firstIndex(of: "--width"), w + 1 < args.count, let v = Double(args[w + 1]) { width = v }
     let view = ContentView(scrolls: false).frame(width: width)
@@ -1331,21 +1432,25 @@ final class LangMenuTarget: NSObject {
 
 struct LangButton: View {
     @ObservedObject var m = Model.shared
+    @State private var hover = false
     var body: some View {
+        let (f, dk, _) = hoverFill(Pal.btn, Pal.btnDk, hover)
         Button(action: showMenu) {
             HStack(spacing: 6) {
                 Image(systemName: "globe").font(.system(size: 13, weight: .bold))
                 Text(m.lang.code).font(roundFont(13)).fixedSize()
                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .heavy))
             }
-            .foregroundColor(.white)
+            .foregroundColor(hover ? Pal.ink : .white)
             .padding(.horizontal, 12)
             .frame(height: 32)
-            .background(ChunkyBox(fill: Pal.btn, radius: 11, inset: CGSize(width: 0, height: -4),
-                                  insetColor: Pal.btnDk, drops: [3]))
+            .background(ChunkyBox(fill: f, radius: 11, inset: CGSize(width: 0, height: -4),
+                                  insetColor: dk, drops: [3]))
             .contentShape(Rectangle())
+            .animation(.easeOut(duration: 0.12), value: hover)
         }
         .buttonStyle(PressDown())
+        .hoverLift($hover)
         .help(T(.language))
     }
     func showMenu() {
@@ -1381,10 +1486,7 @@ struct GuideButton: View {
             .animation(.easeOut(duration: 0.12), value: hover)
         }
         .buttonStyle(PressDown())
-        .onHover { inside in
-            hover = inside
-            if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
-        }
+        .hoverLift($hover)
         .help(T(.guideHelp))
     }
 }
@@ -1392,6 +1494,7 @@ struct GuideButton: View {
 /// Pencerenin üstüne açılan 6 adımlık kullanım rehberi.
 struct GuideOverlay: View {
     @ObservedObject var m = Model.shared
+    @State private var closeHover = false
     let steps: [(icon: String, title: S, detail: S)] = [
         ("hand.raised.fill", .g1t, .g1d),
         ("gearshape.fill", .g2t, .g2d),
@@ -1444,13 +1547,15 @@ struct GuideOverlay: View {
                     Spacer(minLength: 0)
                     Button { m.closeGuide() } label: {
                         Image(systemName: "xmark").font(.system(size: 12, weight: .black))
-                            .foregroundColor(.white)
+                            .foregroundColor(closeHover ? Pal.ink : .white)
                             .frame(width: 30, height: 30)
-                            .background(ChunkyBox(fill: Pal.btn, radius: 10, inset: CGSize(width: 0, height: -3),
-                                                  insetColor: Pal.btnDk, drops: [3]))
+                            .background(ChunkyBox(fill: closeHover ? Pal.visor : Pal.btn, radius: 10,
+                                                  inset: CGSize(width: 0, height: -3),
+                                                  insetColor: closeHover ? Pal.visorDk : Pal.btnDk, drops: [3]))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(PressDown())
+                    .hoverLift($closeHover)
                     .keyboardShortcut(.cancelAction)
                 }
                 .padding(.bottom, 8)
@@ -1531,6 +1636,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: ContentView())
         window.contentMinSize = NSSize(width: 820, height: 480)
+        // Pencere öndeyken tuşlara basınca kapaklar yansın (deneme için); tuşlar pencerede başka iş yapmasın.
+        NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] e in
+            guard let self, e.window === self.window,
+                  e.modifierFlags.intersection([.command, .control, .option]).isEmpty,
+                  litCode(Int64(e.keyCode)) != nil else { return e }
+            if !(e.type == .keyDown && e.isARepeat) { self.m.setLit(Int64(e.keyCode), e.type == .keyDown) }
+            return nil
+        }
+        NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: window,
+                                               queue: .main) { [weak self] _ in self?.m.litKeys.removeAll() }
         window.setFrameAutosaveName("MainWindowV3")
         if !window.setFrameUsingName("MainWindowV3") { window.center() }
         showWindow()
