@@ -1281,7 +1281,9 @@ struct ContentView: View {
         m.detected = .joystick
     }
     m.showGuide = args.contains("--guide")
-    let view = ContentView(scrolls: false).frame(width: 860)
+    var width: CGFloat = 860
+    if let w = args.firstIndex(of: "--width"), w + 1 < args.count, let v = Double(args[w + 1]) { width = v }
+    let view = ContentView(scrolls: false).frame(width: width)
     let r = ImageRenderer(content: view)
     r.scale = 2
     guard let cg = r.cgImage else {
@@ -1333,7 +1335,7 @@ struct LangButton: View {
         Button(action: showMenu) {
             HStack(spacing: 6) {
                 Image(systemName: "globe").font(.system(size: 13, weight: .bold))
-                Text(m.lang.code).font(roundFont(13))
+                Text(m.lang.code).font(roundFont(13)).fixedSize()
                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .heavy))
             }
             .foregroundColor(.white)
@@ -1359,18 +1361,21 @@ struct LangButton: View {
     }
 }
 
-/// Başlıktaki "?" düğmesi: kullanım rehberini açar.
+/// Başlıktaki "Nasıl kullanılır?" düğmesi: kullanım rehberini açar (yazısı olsun ki fark edilsin).
 struct GuideButton: View {
     @ObservedObject var m = Model.shared
     var body: some View {
         Button { m.showGuide = true } label: {
-            Image(systemName: "questionmark")
-                .font(.system(size: 14, weight: .black))
-                .foregroundColor(.white)
-                .frame(width: 32, height: 32)
-                .background(ChunkyBox(fill: Pal.btn, radius: 11, inset: CGSize(width: 0, height: -4),
-                                      insetColor: Pal.btnDk, drops: [3]))
-                .contentShape(Rectangle())
+            HStack(spacing: 6) {
+                Image(systemName: "questionmark.circle.fill").font(.system(size: 14, weight: .bold))
+                Text(T(.guideHelp)).font(roundFont(13)).lineLimit(1).fixedSize()
+            }
+            .foregroundColor(Pal.ink)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background(ChunkyBox(fill: Pal.visor, radius: 11, inset: CGSize(width: 0, height: -4),
+                                  insetColor: Pal.visorDk, drops: [3]))
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressDown())
         .help(T(.guideHelp))

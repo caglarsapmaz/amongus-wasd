@@ -41,7 +41,7 @@ oyunun beklediği dokunuşlara çevirir. WASD ile yürür, E, R, Q, F ve M ile o
 - **Tab** programı duraklatır, sohbete rahatça yazarsın
 - Yalnızca Among Us öndeyken çalışır. ⌘+Tab ve diğer kısayollar her zamanki gibi çalışır.
 - Pencereyi kapatsan da menü çubuğunda çalışmaya devam eder
-- **Uygulama içi rehber:** ilk açılışta ya da sağ üstteki **?** düğmesine basınca 6 adımda nasıl kullanılacağını anlatır
+- **Uygulama içi rehber:** ilk açılışta ya da sağ üstteki **Nasıl kullanılır?** düğmesine basınca 6 adımda nasıl kullanılacağını anlatır
 - **7 dil:** Türkçe, English, Español, Português, Deutsch, Français, Русский
 
 ### Gereksinimler
@@ -155,7 +155,7 @@ background and turns your keys into the touches the game expects. It is free, ad
 - **Calibration:** if a button sits somewhere else on your screen, click *Set*, then click that button in the game once
 - **Tab** pauses the app so you can type in chat
 - Works only while Among Us is in front. ⌘+Tab and every other shortcut work as usual.
-- **Built-in guide:** opens on first launch or from the **?** button and explains setup in 6 steps
+- **Built-in guide:** opens on first launch or from the **How to use** button and explains setup in 6 steps
 - **7 languages:** English, Türkçe, Español, Português, Deutsch, Français, Русский
 
 ### Install
