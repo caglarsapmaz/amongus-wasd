@@ -55,12 +55,15 @@ oyunun beklediği dokunuşlara çevirir. WASD ile yürür, E, R, Q, F, V ve M il
 1. [Releases](../../releases/latest) sayfasından `AmongUs-WASD.zip` dosyasını indir, aç ve
    **AmongUs WASD.app**'i Uygulamalar klasörüne sürükle.
 2. Uygulama Apple tarafından noter onaylı olmadığı için ilk açılışta macOS "geliştirici doğrulanamadı"
-   diyebilir. **Uygulamaya sağ tıkla → Aç → Aç.** Ya da *Sistem Ayarları → Gizlilik ve Güvenlik →
-   Yine de Aç*.
+   diyebilir. Uygulamayı bir kez açmayı dene, sonra *Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç***.
+   macOS 13 ve 14'te uygulamaya sağ tıklayıp **Aç** demek de yeter.
 3. Pencerede **İzin ver**'e bas ve *Gizlilik ve Güvenlik → Erişilebilirlik* listesinde **AmongUs WASD**'yi aç.
    macOS, bir uygulamanın tuşları okuyup tıklama gönderebilmesi için bu izni ister.
 4. Oyunda *Ayarlar → General → Controls* bölümünde hangi mod seçiliyse (Touch ya da Joystick)
    AmongUs WASD penceresinde de **aynısını** seç.
+
+**Güncellerken:** uygulamadan çık, yeni sürümü eskisinin yerine koy. Tuşlar çalışmazsa Erişilebilirlik listesinde
+AmongUs WASD'yi **−** ile silip yeniden ekle; imza her sürümde değiştiği için macOS eski izni saymaz.
 
 ### Tuşlar
 
@@ -161,15 +164,24 @@ background and turns your keys into the touches the game expects. It is free, ad
 - **Built-in guide:** opens on first launch or from the **How to use** button and explains setup in 6 steps
 - **7 languages:** English, Türkçe, Español, Português, Deutsch, Français, Русский
 
+### Requirements
+
+- An Apple Silicon Mac (M1 or newer) with macOS 13 or later
+- Among Us from the Mac App Store (the iPad version)
+
 ### Install
 
 1. Download `AmongUs-WASD.zip` from [Releases](../../releases/latest), unzip it and drag
    **AmongUs WASD.app** into Applications.
 2. The app is not notarized, so macOS may say the developer cannot be verified.
-   **Right-click the app → Open → Open**, or use *System Settings → Privacy & Security → Open Anyway*.
+   Try to open it once, then use *System Settings → Privacy & Security → **Open Anyway***.
+   On macOS 13 and 14 you can also right-click the app and choose **Open**.
 3. Click **Grant** in the window and switch **AmongUs WASD** on under *Privacy & Security → Accessibility*.
 4. In Among Us open *Settings → General → Controls* and choose **the same mode** (Touch or Joystick)
    in the AmongUs WASD window.
+
+**Updating:** quit the app and replace the old version. If the keys do not work, remove AmongUs WASD from the
+Accessibility list with **−** and add it again; the signature changes with every version, so macOS ignores the old grant.
 
 ### Keys
 

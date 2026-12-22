@@ -6,7 +6,9 @@ cd "$(dirname "$0")"
 APP="build/AmongUs WASD.app"
 rm -rf "$APP" build/AppIcon.iconset build/dist
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-swiftc -O -swift-version 5 main.swift Strings.swift -o "$APP/Contents/MacOS/AmongUsWASD"
+# -target olmazsa uygulama yalnızca derlendiği macOS sürümünde ve üstünde açılır.
+swiftc -O -swift-version 5 -target arm64-apple-macos13.0 main.swift Strings.swift -o "$APP/Contents/MacOS/AmongUsWASD"
+otool -l "$APP/Contents/MacOS/AmongUsWASD" | grep -q "minos 13.0" || { echo "HATA: minos 13.0 değil"; exit 1; }
 if [ -f AppIcon.icns ]; then
   cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"   # tasarımcının hazır ikonu
 else
@@ -23,8 +25,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>AmongUsWASD</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.3.3</string>
-  <key>CFBundleVersion</key><string>10</string>
+  <key>CFBundleShortVersionString</key><string>2.3.4</string>
+  <key>CFBundleVersion</key><string>11</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Çağlar Sapmaz · MIT License</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>tr</string><string>es</string><string>pt</string><string>de</string><string>fr</string><string>ru</string></array>

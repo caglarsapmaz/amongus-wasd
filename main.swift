@@ -101,7 +101,7 @@ let buttonSpots: [Spot] = [
     Spot(id: "vent", titleKey: .spotVent, keys: "V", def: CGPoint(x: 0.775, y: 0.73)),
     Spot(id: "map", titleKey: .spotMap, keys: "M", def: CGPoint(x: 0.947, y: 0.085)),
 ]
-let joystickDefault = CGPoint(x: 0.12, y: 0.80)
+let joystickDefault = CGPoint(x: 0.109, y: 0.855)
 
 // MARK: - Model (arayüz ile motorun paylaştığı durum)
 
@@ -532,6 +532,9 @@ final class Engine {
     // Durum takibi
     func start() {
         m.trusted = AXIsProcessTrusted()
+        if let n = (try? logURL.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, n > 1_000_000 {
+            try? FileManager.default.removeItem(at: logURL)
+        }
         dlog("başladı, erişilebilirlik izni=\(m.trusted)")
         if !m.trusted { requestPermission(openSettings: false) }
         installTapIfPossible()
@@ -552,6 +555,13 @@ final class Engine {
         tickCount += 1
         let trusted = AXIsProcessTrusted()
         if m.trusted != trusted { m.trusted = trusted }
+        if !trusted, let t = tap {
+            // İzin kaldırılınca dinleyici ölür; silinmezse izin geri verildiğinde yenisi kurulmaz.
+            CFMachPortInvalidate(t)
+            tap = nil
+            releaseAll()
+            dlog("izin kaldırıldı, dinleyici kapatıldı")
+        }
         installTapIfPossible()
         let running = !NSRunningApplication.runningApplications(withBundleIdentifier: kGameBundle).isEmpty
         if m.gameRunning != running { m.gameRunning = running }
